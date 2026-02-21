@@ -1,11 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, Table, Badge, Button } from '../components/UI';
 import { DashboardLayout } from '../layouts/Layouts';
-import { TrendingUp, BarChart3, PieChart, Activity, Download, Zap } from 'lucide-react';
+import { TrendingUp, BarChart3, Activity, Download, Zap } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
+import axios from 'axios';
+import { API_BASE_URL } from '../config';
 
 export function OperationalAnalytics() {
     const [timeframe, setTimeframe] = useState('Monthly');
+    const [vehicles, setVehicles] = useState([]);
+    const [expenses, setExpenses] = useState([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [vRes, eRes] = await Promise.all([
+                    axios.get(`${API_BASE_URL}/vehicles`),
+                    axios.get(`${API_BASE_URL}/expenses`)
+                ]);
+                setVehicles(vRes.data);
+                setExpenses(eRes.data);
+            } catch (error) {
+                console.error('Error fetching analytics data:', error);
+            }
+        };
+        fetchData();
+    }, []);
+
+    const totalOpCost = expenses.reduce((acc, e) => {
+        const val = parseFloat(e.cost.replace('$', '').replace(',', ''));
+        return isNaN(val) ? acc : acc + val;
+    }, 0);
 
     return (
         <DashboardLayout>
@@ -40,9 +65,9 @@ export function OperationalAnalytics() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     {[
                         { label: 'Avg Fleet ROI', value: '+18.4%', icon: TrendingUp, color: 'text-emerald-500' },
-                        { label: 'Total Op Cost', value: timeframe === 'Yearly' ? '$3.2M' : '$284k', icon: Activity, color: 'text-rose-500' },
+                        { label: 'Total Op Cost', value: `$${totalOpCost.toLocaleString()}`, icon: Activity, color: 'text-rose-500' },
                         { label: 'Fuel Efficiency', value: '4.2 km/L', icon: Zap, color: 'text-blue-500' },
-                        { label: 'Asset Utilization', value: '92%', icon: BarChart3, color: 'text-purple-500' },
+                        { label: 'Assets Tracked', value: vehicles.length.toString(), icon: BarChart3, color: 'text-purple-500' },
                     ].map((stat, i) => (
                         <Card key={i}>
                             <div className="flex items-center gap-4">
@@ -89,27 +114,17 @@ export function OperationalAnalytics() {
                         </div>
                     </Card>
 
-                    <Card title="Vehicle Financial Performance" subtitle="Ranking assets by net profitability">
+                    <Card title="Vehicle Performance Index" subtitle="Ranking assets by service health status">
                         <Table
-                            headers={['Asset Model', 'Gross Rev', 'Net Profit', 'Health Score']}
-                            data={[
-                                { model: 'Volvo FH16', rev: '$12,400', profit: '$8,200', score: 98 },
-                                { model: 'Scania R500', rev: '$10,200', profit: '$6,400', score: 94 },
-                                { model: 'Tata Prima', rev: '$8,900', profit: '$4,100', score: 82 },
-                                { model: 'MAN TGX', rev: '$11,100', profit: '$7,300', score: 91 },
-                            ]}
-                            renderRow={(row, idx) => (
-                                <tr key={idx} className="border-b border-zinc-900 last:border-0 hover:bg-zinc-900/20 transition-colors">
-                                    <td className="py-4 font-bold text-white">{row.model}</td>
-                                    <td className="py-4 text-emerald-500 font-mono font-bold tracking-tight">{row.rev}</td>
-                                    <td className="py-4 text-white font-mono font-bold tracking-tight">{row.profit}</td>
+                            headers={['Asset Model', 'License Plate', 'Type', 'Status']}
+                            data={vehicles}
+                            renderRow={(v) => (
+                                <tr key={v._id} className="border-b border-zinc-900 last:border-0">
+                                    <td className="py-4 font-bold text-white">{v.name}</td>
+                                    <td className="py-4 text-zinc-400 font-mono italic">{v.plate}</td>
+                                    <td className="py-4 text-zinc-400">{v.type}</td>
                                     <td className="py-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="flex-1 h-2 bg-zinc-900 border border-zinc-800 rounded-full overflow-hidden">
-                                                <div className="h-full bg-purple-500 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.4)]" style={{ width: `${row.score}% ` }} />
-                                            </div>
-                                            <span className="text-xs font-black text-zinc-500 font-mono italic">{row.score}%</span>
-                                        </div>
+                                        <Badge variant={v.status === 'Available' ? 'success' : 'warning'}>{v.status}</Badge>
                                     </td>
                                 </tr>
                             )}

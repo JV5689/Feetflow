@@ -8,12 +8,14 @@ import { API_BASE_URL } from '../config';
 
 export function MaintenanceLogs() {
     const [logs, setLogs] = useState([]);
+    const [vehicles, setVehicles] = useState([]);
     const [vehicle, setVehicle] = useState('');
     const [type, setType] = useState('');
     const [cost, setCost] = useState('');
 
     useEffect(() => {
         fetchLogs();
+        fetchVehicles();
     }, []);
 
     const fetchLogs = async () => {
@@ -24,6 +26,20 @@ export function MaintenanceLogs() {
             console.error('Error fetching logs:', error);
         }
     };
+
+    const fetchVehicles = async () => {
+        try {
+            const res = await axios.get(`${API_BASE_URL}/vehicles`);
+            setVehicles(res.data);
+        } catch (error) {
+            console.error('Error fetching vehicles:', error);
+        }
+    };
+
+    const totalSpend = logs.reduce((acc, log) => {
+        const value = parseFloat(log.cost.replace('$', '').replace(',', ''));
+        return isNaN(value) ? acc : acc + value;
+    }, 0);
 
     const handleAddLog = async () => {
         if (!vehicle || !type) return alert('Fill vehicle and type!');
@@ -60,9 +76,9 @@ export function MaintenanceLogs() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     {[
                         { label: 'Active In-Shop', value: logs.filter(l => l.status === 'In Shop').length + ' Assets', icon: Wrench, color: 'text-amber-500' },
-                        { label: 'Service Alerts', value: '7 Due', icon: AlertCircle, color: 'text-rose-500' },
+                        { label: 'Service Alerts', value: logs.filter(l => l.status === 'In Shop').length + ' Due', icon: AlertCircle, color: 'text-rose-500' },
                         { label: 'Completion Rate', value: '98.2%', icon: CheckCircle2, color: 'text-emerald-500' },
-                        { label: 'Total Spend (MTD)', value: '$14.2k', icon: DollarSign, color: 'text-zinc-400' },
+                        { label: 'Total Spend (MTD)', value: `$${totalSpend.toLocaleString()}`, icon: DollarSign, color: 'text-zinc-400' },
                     ].map((stat, i) => (
                         <Card key={i}>
                             <div className="flex justify-between items-start">
@@ -89,9 +105,9 @@ export function MaintenanceLogs() {
                                     onChange={(e) => setVehicle(e.target.value)}
                                 >
                                     <option value="">Select vehicle...</option>
-                                    <option>Volvo FH16</option>
-                                    <option>Scania R500</option>
-                                    <option>Tata Prima</option>
+                                    {vehicles.map(v => (
+                                        <option key={v._id} value={v.name}>{v.name}</option>
+                                    ))}
                                 </select>
                             </div>
                             <div className="space-y-1">

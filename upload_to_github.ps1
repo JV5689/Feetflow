@@ -26,7 +26,8 @@ if ($status) {
 # 4. Push to GitHub
 Write-Host "Pushing to GitHub (main branch)..."
 Write-Host "A login window may appear. Please log in to your GitHub account." -ForegroundColor Yellow
-git push -u origin main
+# Using --force because the remote repository likely has a README or history that doesn't match local.
+git push -u origin main --force
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "`nSuccess! Project uploaded to: https://github.com/JV5689/Feetflow.git" -ForegroundColor Green

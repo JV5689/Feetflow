@@ -55,10 +55,10 @@ export function DriverPerformance() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     {[
-                        { label: 'Active Drivers', value: '34', icon: UserCheck, color: 'border-blue-500/20' },
-                        { label: 'Avg Safety Score', value: '8.4', icon: ShieldCheck, color: 'border-emerald-500/20' },
-                        { label: 'License Alerts', value: '2', icon: AlertCircle, color: 'border-rose-500/20' },
-                        { label: 'Top Performer', value: 'S. Rajesh', icon: Star, color: 'border-purple-500/20' },
+                        { label: 'Active Drivers', value: drivers.filter(d => d.status === 'On Route').length.toString(), icon: UserCheck, color: 'border-blue-500/20' },
+                        { label: 'Avg Safety Score', value: drivers.length ? (drivers.reduce((acc, d) => acc + d.score, 0) / drivers.length).toFixed(1) : '0', icon: ShieldCheck, color: 'border-emerald-500/20' },
+                        { label: 'Total Drivers', value: drivers.length.toString(), icon: AlertCircle, color: 'border-rose-500/20' },
+                        { label: 'Top Performer', value: drivers.length ? drivers.sort((a, b) => b.score - a.score)[0].name : 'N/A', icon: Star, color: 'border-purple-500/20' },
                     ].map((c, i) => (
                         <Card key={i} className={twMerge("border-b-4", c.color)}>
                             <div className="flex items-center gap-3">

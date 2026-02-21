@@ -7,6 +7,8 @@ import { API_BASE_URL } from '../config';
 
 export function TripDispatcher() {
     const [trips, setTrips] = useState([]);
+    const [vehicles, setVehicles] = useState([]);
+    const [drivers, setDrivers] = useState([]);
     const [destination, setDestination] = useState('');
     const [vehicle, setVehicle] = useState('');
     const [driver, setDriver] = useState('');
@@ -14,6 +16,7 @@ export function TripDispatcher() {
 
     useEffect(() => {
         fetchTrips();
+        fetchRelatedData();
     }, []);
 
     const fetchTrips = async () => {
@@ -22,6 +25,19 @@ export function TripDispatcher() {
             setTrips(res.data);
         } catch (error) {
             console.error('Error fetching trips:', error);
+        }
+    };
+
+    const fetchRelatedData = async () => {
+        try {
+            const [vRes, dRes] = await Promise.all([
+                axios.get(`${API_BASE_URL}/vehicles`),
+                axios.get(`${API_BASE_URL}/drivers`)
+            ]);
+            setVehicles(vRes.data.filter(v => v.status === 'Available'));
+            setDrivers(dRes.data.filter(d => d.status === 'Off Duty' || d.status === 'Available'));
+        } catch (error) {
+            console.error('Error fetching vehicle/driver data:', error);
         }
     };
 
@@ -93,8 +109,9 @@ export function TripDispatcher() {
                                         onChange={(e) => setVehicle(e.target.value)}
                                     >
                                         <option value="">Select asset...</option>
-                                        <option>Volvo FH16 (Available)</option>
-                                        <option>Tata Prima (Available)</option>
+                                        {vehicles.map(v => (
+                                            <option key={v._id} value={v.name}>{v.name} ({v.plate})</option>
+                                        ))}
                                     </select>
                                 </div>
 
@@ -106,8 +123,9 @@ export function TripDispatcher() {
                                         onChange={(e) => setDriver(e.target.value)}
                                     >
                                         <option value="">Select driver...</option>
-                                        <option>S. Rajesh (Score: 9.8)</option>
-                                        <option>A. Kumar (Score: 8.5)</option>
+                                        {drivers.map(d => (
+                                            <option key={d._id} value={d.name}>{d.name} (Score: {d.score})</option>
+                                        ))}
                                     </select>
                                 </div>
 

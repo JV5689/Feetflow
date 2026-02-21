@@ -48,6 +48,11 @@ export function Expenses() {
         }
     };
 
+    const totalExpenditure = transactions.reduce((acc, t) => {
+        const val = parseFloat(t.cost.replace('$', '').replace(',', ''));
+        return isNaN(val) ? acc : acc + val;
+    }, 0);
+
     return (
         <DashboardLayout>
             <div className="space-y-8">
@@ -61,9 +66,9 @@ export function Expenses() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {[
-                        { label: 'Monthly Expenditure', value: '$42,850', icon: Wallet, color: 'text-purple-500' },
+                        { label: 'Total Expenditure', value: `$${totalExpenditure.toLocaleString()}`, icon: Wallet, color: 'text-purple-500' },
                         { label: 'Avg Fuel Efficiency', value: '3.8 km/L', icon: Fuel, color: 'text-blue-500' },
-                        { label: 'Highest Cost Asset', value: 'Volvo FH16', icon: Droplet, color: 'text-rose-500' },
+                        { label: 'Total Transactions', value: transactions.length.toString(), icon: Droplet, color: 'text-rose-500' },
                     ].map((stat, i) => (
                         <Card key={i}>
                             <div className="flex justify-between items-center">

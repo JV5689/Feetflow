@@ -6,27 +6,48 @@ import { twMerge } from 'tailwind-merge';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
 
-const stats = [
-    { label: 'Active Fleet', value: '124', icon: Truck, trend: '+12%', color: 'text-purple-500' },
-    { label: 'Maintenance Alerts', value: '12', icon: AlertTriangle, trend: 'High Priority', color: 'text-rose-500' },
-    { label: 'Utilization Rate', value: '89.4%', icon: TrendingUp, trend: '+5.2%', color: 'text-emerald-500' },
-    { label: 'Pending Cargo', value: '42.5t', icon: Package, trend: '8 loads', color: 'text-blue-500' },
-];
 
 export function Dashboard() {
     const [liveTrips, setLiveTrips] = useState([]);
+    const [stats, setStats] = useState([
+        { label: 'Active Fleet', value: '0', icon: Truck, trend: 'Live', color: 'text-purple-500' },
+        { label: 'Maintenance Alerts', value: '0', icon: AlertTriangle, trend: 'Priority', color: 'text-rose-500' },
+        { label: 'Utilization Rate', value: '0%', icon: TrendingUp, trend: 'Real-time', color: 'text-emerald-500' },
+        { label: 'Total Trips', value: '0', icon: Package, trend: 'Total', color: 'text-blue-500' },
+    ]);
     const [showNotifications, setShowNotifications] = useState(false);
 
     useEffect(() => {
-        const fetchLiveTrips = async () => {
+        const fetchData = async () => {
             try {
-                const res = await axios.get(`${API_BASE_URL}/trips`);
-                setLiveTrips(res.data.slice(0, 5)); // Show only first 5
+                const [tripsRes, vehiclesRes, maintenanceRes] = await Promise.all([
+                    axios.get(`${API_BASE_URL}/trips`),
+                    axios.get(`${API_BASE_URL}/vehicles`),
+                    axios.get(`${API_BASE_URL}/maintenance`)
+                ]);
+
+                const trips = tripsRes.data;
+                const vehicles = vehiclesRes.data;
+                const maintenance = maintenanceRes.data;
+
+                setLiveTrips(trips.slice(0, 5));
+
+                const activeFleet = vehicles.filter(v => v.status === 'In Transit').length;
+                const maintenanceAlerts = maintenance.filter(m => m.status === 'In Shop').length;
+                const utilization = vehicles.length > 0 ? ((vehicles.filter(v => v.status !== 'Available').length / vehicles.length) * 100).toFixed(1) : 0;
+
+                setStats([
+                    { label: 'Active Fleet', value: activeFleet.toString(), icon: Truck, trend: `of ${vehicles.length}`, color: 'text-purple-500' },
+                    { label: 'Maintenance Alerts', value: maintenanceAlerts.toString(), icon: AlertTriangle, trend: 'In Progress', color: 'text-rose-500' },
+                    { label: 'Utilization Rate', value: `${utilization}%`, icon: TrendingUp, trend: 'Capacity', color: 'text-emerald-500' },
+                    { label: 'Total Loads', value: trips.length.toString(), icon: Package, trend: 'Trips', color: 'text-blue-500' },
+                ]);
+
             } catch (error) {
-                console.error('Error fetching live trips:', error);
+                console.error('Error fetching dashboard data:', error);
             }
         };
-        fetchLiveTrips();
+        fetchData();
     }, []);
 
     const toggleNotifications = () => {

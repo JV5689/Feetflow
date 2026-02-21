@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, Button, Badge } from '../components/UI';
 import { AuthLayout } from '../layouts/Layouts';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import {
     Truck,
     Mail,
@@ -18,9 +20,45 @@ import { twMerge } from 'tailwind-merge';
 
 export function Signup() {
     const navigate = useNavigate();
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        role: 'Fleet Manager',
+        orgName: '',
+        password: '',
+        confirmPassword: ''
+    });
+    const [loading, setLoading] = useState(false);
+
+    const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (formData.password !== formData.confirmPassword) {
+            return alert('Passwords do not match');
+        }
+        setLoading(true);
+        try {
+            const res = await axios.post(`${API_BASE_URL}/auth/register`, {
+                name: formData.name,
+                email: formData.email,
+                password: formData.password,
+                role: formData.role.toLowerCase().includes('manager') ? 'manager' : 'admin'
+            });
+            localStorage.setItem('token', res.data.token);
+            localStorage.setItem('user', JSON.stringify(res.data.user));
+            navigate('/dashboard');
+        } catch (error) {
+            alert(error.response?.data?.message || 'Signup failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[#0a0a0c] flex flex-col font-['Inter'] px-4 py-8">
-            {/* Page Header */}
             <header className="max-w-7xl mx-auto w-full flex justify-between items-center mb-12">
                 <div className="flex items-center gap-2">
                     <div className="bg-purple-600 p-1.5 rounded-lg">
@@ -43,55 +81,90 @@ export function Signup() {
                         </p>
                     </div>
 
-                    <form className="space-y-6">
-                        {/* Section 1 */}
+                    <form className="space-y-6" onSubmit={handleSubmit}>
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
                                     <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest ml-1">Full Name</label>
-                                    <input type="text" className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm" placeholder="A. Pierce" />
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        required
+                                        className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm"
+                                        placeholder="A. Pierce"
+                                        onChange={handleChange}
+                                    />
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest ml-1">Work Email</label>
-                                    <input type="email" className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm" placeholder="alex@co.com" />
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        required
+                                        className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm"
+                                        placeholder="alex@co.com"
+                                        onChange={handleChange}
+                                    />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Section 2 */}
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
                                     <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest ml-1">Role</label>
-                                    <select className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 appearance-none cursor-pointer text-sm">
+                                    <select
+                                        name="role"
+                                        className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 appearance-none cursor-pointer text-sm"
+                                        onChange={handleChange}
+                                    >
                                         <option>Fleet Manager</option>
                                         <option>Ops Supervisor</option>
                                     </select>
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest ml-1">Org Name</label>
-                                    <input type="text" className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm" placeholder="Logistics Inc." />
+                                    <input
+                                        type="text"
+                                        name="orgName"
+                                        className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm"
+                                        placeholder="Logistics Inc."
+                                        onChange={handleChange}
+                                    />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Section 3 */}
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
                                     <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest ml-1">Password</label>
-                                    <input type="password" className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm" placeholder="••••••••" />
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        required
+                                        className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm"
+                                        placeholder="••••••••"
+                                        onChange={handleChange}
+                                    />
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest ml-1">Confirm</label>
-                                    <input type="password" className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm" placeholder="••••••••" />
+                                    <input
+                                        type="password"
+                                        name="confirmPassword"
+                                        required
+                                        className="input-field w-full h-10 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 text-sm"
+                                        placeholder="••••••••"
+                                        onChange={handleChange}
+                                    />
                                 </div>
                             </div>
                         </div>
 
                         <div className="bg-zinc-900/40 border border-zinc-800/50 p-4 rounded-xl flex items-start gap-3">
                             <div className="pt-0.5">
-                                <input type="checkbox" className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-purple-600 focus:ring-purple-600/20 cursor-pointer" id="terms" />
+                                <input type="checkbox" required className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-purple-600 focus:ring-purple-600/20 cursor-pointer" id="terms" />
                             </div>
                             <label htmlFor="terms" className="text-[11px] text-zinc-400 leading-tight font-semibold cursor-pointer select-none">
                                 I agree to the <span className="text-white">Terms & Policy</span>.
@@ -100,10 +173,11 @@ export function Signup() {
 
                         <div className="pt-2 flex flex-col gap-4">
                             <Button
-                                onClick={() => navigate('/dashboard')}
+                                type="submit"
+                                disabled={loading}
                                 className="w-full h-12 bg-white text-zinc-950 hover:bg-zinc-100 font-black text-sm uppercase tracking-widest border-none"
                             >
-                                Create Account
+                                {loading ? 'Creating Account...' : 'Create Account'}
                             </Button>
 
                             <Link to="/login" className="w-full text-center">
@@ -112,32 +186,36 @@ export function Signup() {
                                 </span>
                             </Link>
                         </div>
-                        <div className="flex items-center justify-center gap-2 text-[10px] text-zinc-600 uppercase font-black tracking-[0.3em] pt-4">
-                            <ShieldCheck className="w-4 h-4 text-amber-500/50" />
-                            Enterprise grade data encryption active
-                        </div>
                     </form>
                 </Card>
-
             </main>
-
-            <footer className="max-w-7xl mx-auto w-full flex justify-between items-center py-12 text-[11px] text-zinc-600 font-black uppercase tracking-[0.2em] mt-auto">
-                <span>© 2026 FleetFlow Inc. All rights reserved.</span>
-                <div className="flex gap-8">
-                    <a href="#" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
-                    <a href="#" className="hover:text-zinc-400 transition-colors">Terms of Service</a>
-                    <a href="#" className="hover:text-zinc-400 transition-colors">Support</a>
-                </div>
-            </footer>
         </div>
     );
 }
 
 export function Login() {
     const navigate = useNavigate();
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const res = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
+            localStorage.setItem('token', res.data.token);
+            localStorage.setItem('user', JSON.stringify(res.data.user));
+            navigate('/dashboard');
+        } catch (error) {
+            alert(error.response?.data?.message || 'Login failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center font-['Inter'] p-6 overflow-hidden relative">
-            {/* Decorative Glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-purple-900/5 blur-[120px] rounded-full pointer-events-none"></div>
 
             <Card className="w-full max-w-sm bg-[#121214] border-zinc-800/80 p-8 shadow-[0_40px_80px_-15px_rgba(0,0,0,0.8)] relative z-10 border-t-zinc-700/30">
@@ -153,50 +231,43 @@ export function Login() {
                     <p className="text-zinc-500 text-xs mt-2 font-bold tracking-tight text-center max-w-[240px] leading-relaxed">Enter your credentials to access the fleet dashboard.</p>
                 </div>
 
-                <form className="space-y-6">
-                    <div className="space-y-1.5">
-                        <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest flex items-center gap-2 ml-1">
-                            Professional Role <span className="text-rose-500 text-xs">*</span>
-                        </label>
-                        <div className="relative">
-                            <select className="input-field w-full h-11 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 transition-all appearance-none cursor-pointer pl-4 pr-10 font-bold text-zinc-300 text-sm">
-                                <option>Fleet Manager</option>
-                                <option>Operations Head</option>
-                                <option>Logistics Admin</option>
-                            </select>
-                            <ChevronRight className="absolute right-4 top-3.5 w-3.5 h-3.5 text-zinc-600 pointer-events-none rotate-90" />
-                        </div>
-                    </div>
-
+                <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-1.5">
                         <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">Work Email</label>
                         <div className="relative group">
                             <Mail className="absolute left-4 top-3.5 w-3.5 h-3.5 text-zinc-600 group-focus-within:text-purple-500 transition-all duration-300" />
-                            <input type="email" className="input-field w-full h-11 pl-11 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 font-bold text-sm" placeholder="name@fleetflow.com" />
+                            <input
+                                type="email"
+                                required
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                className="input-field w-full h-11 pl-11 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 font-bold text-sm"
+                                placeholder="name@fleetflow.com"
+                            />
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <div className="flex justify-between items-center ml-1">
-                            <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest">Password</label>
-                            <a href="#" className="text-[9px] font-black text-purple-600 hover:text-purple-400 uppercase tracking-[0.1em] transition-colors">Forgot?</a>
-                        </div>
+                        <label className="text-[9px] font-black text-zinc-500 uppercase tracking-widest ml-1">Password</label>
                         <div className="relative group">
                             <Lock className="absolute left-4 top-3.5 w-3.5 h-3.5 text-zinc-600 group-focus-within:text-purple-500 transition-all duration-300" />
-                            <input type="password" placeholder="••••••••" className="input-field w-full h-11 pl-11 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 font-bold text-sm" />
+                            <input
+                                type="password"
+                                required
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="••••••••"
+                                className="input-field w-full h-11 pl-11 bg-zinc-900/50 border-zinc-800 focus:border-purple-500/50 font-bold text-sm"
+                            />
                         </div>
-                    </div>
-
-                    <div className="flex items-center gap-2.5 py-1 select-none">
-                        <input type="checkbox" className="w-4 h-4 rounded border-zinc-800 bg-zinc-900 text-purple-600 focus:ring-purple-500/20 cursor-pointer" id="remember-me" />
-                        <label htmlFor="remember-me" className="text-xs text-zinc-400 font-bold cursor-pointer hover:text-zinc-300 transition-colors tracking-tight">Remember device</label>
                     </div>
 
                     <Button
-                        onClick={() => navigate('/dashboard')}
+                        type="submit"
+                        disabled={loading}
                         className="w-full h-12 bg-purple-600 text-white font-black text-sm uppercase tracking-[0.15em] border-none shadow-xl shadow-purple-950/20 flex items-center justify-center gap-2 group transition-all active:scale-[0.97]"
                     >
-                        Sign in
+                        {loading ? 'Signing in...' : 'Sign in'}
                         <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 duration-300" />
                     </Button>
 
@@ -208,38 +279,8 @@ export function Login() {
                             </Button>
                         </Link>
                     </div>
-
-                    <div className="flex flex-col items-center gap-2 pt-4 opacity-50">
-                        <div className="flex items-center gap-2 text-[8px] text-zinc-600 font-black uppercase tracking-[0.2em]">
-                            <ShieldCheck className="w-3 h-3 text-zinc-700" />
-                            Authorized personnel only
-                        </div>
-                    </div>
                 </form>
             </Card>
-
-            <div className="flex gap-12 mt-12 relative z-10">
-                <a href="#" className="flex items-center gap-2.5 text-[11px] font-black text-zinc-500 hover:text-purple-400 uppercase tracking-[0.2em] transition-all duration-300">
-                    <Globe className="w-4 h-4" /> Support Portal
-                </a>
-                <a href="#" className="flex items-center gap-2.5 text-[11px] font-black text-zinc-500 hover:text-purple-400 uppercase tracking-[0.2em] transition-all duration-300">
-                    <ShieldCheck className="w-4 h-4" /> Security Policy
-                </a>
-            </div>
-
-            <footer className="fixed bottom-0 left-0 w-full border-t border-zinc-900/50 bg-black/40 backdrop-blur-xl px-12 py-6 flex justify-between items-center z-20">
-                <div className="flex items-center gap-8">
-                    <span className="text-[11px] font-black text-zinc-700 uppercase tracking-[0.25em]">© 2026 FleetFlow Int. Build 2.4.0-STABLE</span>
-                    <div className="flex items-center gap-2.5 bg-zinc-900/50 px-3 py-1.5 rounded-full border border-zinc-800/30">
-                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.4)]"></div>
-                        <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Servers: Operational</span>
-                    </div>
-                </div>
-                <div className="flex gap-4">
-                    <Badge variant="neutral" className="bg-zinc-950/50 text-zinc-600 border-zinc-900 text-[10px] px-4 py-1 font-black tracking-widest uppercase">TLS 1.3 SECURED</Badge>
-                    <Badge variant="neutral" className="bg-zinc-950/50 text-zinc-600 border-zinc-900 text-[10px] px-4 py-1 font-black tracking-widest uppercase">GDPR COMPLIANT</Badge>
-                </div>
-            </footer>
         </div>
     );
 }

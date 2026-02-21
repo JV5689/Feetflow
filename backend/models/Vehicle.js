@@ -6,7 +6,7 @@ const vehicleSchema = new mongoose.Schema({
     type: { type: String, default: 'General Cargo' },
     capacity: { type: String, default: '10t' },
     odometer: { type: String, default: '0km' },
-    status: { type: String, enum: ['Available', 'On Trip', 'In Shop'], default: 'Available' },
+    status: { type: String, enum: ['Available', 'In Transit', 'In Shop'], default: 'Available' },
     createdAt: { type: Date, default: Date.now }
 });
 
