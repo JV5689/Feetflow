@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #8b5cf6; /* purple-500 */
+  --color-primary-dark: #7c3aed; /* purple-600 */
+  --color-accent: #a78bfa; /* purple-400 */
+  --color-bg-dark: #050505;
+  --color-bg-sidebar: #0a0a0c;
+  --color-bg-card: #121214;
+  --color-border-card: rgba(255, 255, 255, 0.05);
+
+  --radius-2xl: 1rem;
+}
+
+@layer base {
+  body {
+    @apply bg-[var(--color-bg-dark)] text-zinc-100 antialiased;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-[var(--color-bg-card)] border border-[var(--color-border-card)] backdrop-blur-md rounded-2xl;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .btn-primary {
+    @apply bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium py-2 px-4 rounded-lg transition-all duration-200;
+  }
+
+  .input-field {
+    @apply bg-zinc-900/50 border border-zinc-800 rounded-lg py-2 px-3 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all;
+  }
+}
